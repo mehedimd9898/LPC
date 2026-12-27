@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mehedi's music drop</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* layout: one calm column, hero then a three-step glass panel; water drops float above */
+:root{--abyss:#060819;--deep:#2a1c72;--violet:#d08bff;--aqua:#5ef7e0;--lagoon:#6fb4ff;--pearl:#eefcfd;--mist:#9cc0c6;--line:rgba(190,245,250,.14);--glass:rgba(255,255,255,.045);
+--display:'Sora',system-ui,sans-serif;--body:'Manrope',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;font:500 15px/1.6 var(--body);color:var(--pearl);background:radial-gradient(120% 60% at 50% 0,var(--deep),var(--abyss) 70%) var(--abyss);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+canvas{opacity:.85;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{max-width:460px;margin:0 auto;padding-block:28px 40px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));text-align:center}
+.by{display:inline-flex;gap:8px;align-items:center;padding:10px 20px;border:1px solid var(--line);border-radius:99px;background:var(--glass);color:var(--pearl);text-decoration:none;font-weight:800;font-size:15px}
+.by i{width:8px;height:8px;border-radius:50%;background:var(--aqua);box-shadow:0 0 10px var(--aqua)}
+.logo{width:100px;height:100px;margin:46px auto 0;display:grid;place-items:center;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:linear-gradient(135deg,var(--aqua),var(--lagoon) 50%,var(--violet));box-shadow:0 0 60px rgba(111,180,255,.65),inset 0 6px 14px rgba(255,255,255,.55);animation:bob 4s ease-in-out infinite}
+.logo span{transform:rotate(45deg);font-size:52px;line-height:1;color:#fff;text-shadow:0 4px 14px rgba(20,10,80,.5)}
+@keyframes bob{50%{translate:0 -8px}}
+h1{font:800 clamp(42px,12.8vw,62px)/1.06 var(--display);margin:30px 0 18px;letter-spacing:-.035em;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+h1 em{display:block;font-style:normal;padding-bottom:4px;text-shadow:none;filter:drop-shadow(0 0 22px rgba(111,180,255,.45));background:linear-gradient(100deg,var(--aqua),var(--lagoon),var(--violet),var(--aqua));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+.price{margin:0 0 6px;font-size:18px;font-weight:800;color:var(--pearl)}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.pills span{padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;border:1px solid rgba(208,139,255,.55);background:rgba(208,139,255,.16);color:var(--pearl)}
+.lead{margin:0 auto;max-width:34ch;color:#c5cdf0;font-weight:700}
+.ends{margin:18px 0 0;font-weight:700;color:var(--aqua);font-size:13px}
+.panel{margin-top:28px;text-align:left;border:1px solid var(--line);border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 60px -30px #000,inset 0 1px 0 rgba(255,255,255,.1);padding:6px 20px 20px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;padding:18px 0;border-bottom:1px solid var(--line);transition:opacity .4s}
+li.locked{opacity:.45}
+.drop{width:28px;height:28px;margin-top:4px;border-radius:50% 0 50% 50%;transform:rotate(-45deg);border:1.5px solid var(--aqua);display:grid;place-items:center;transition:background .5s,box-shadow .5s}
+.drop b{transform:rotate(45deg);font-size:12px}
+li.done .drop{background:linear-gradient(135deg,var(--aqua),var(--lagoon));color:var(--abyss);box-shadow:0 0 22px rgba(111,247,220,.55)}
+h2{margin:0;font-size:16px;font-weight:800}
+p.note{margin:2px 0 12px;color:var(--mist);font-size:13px}
+.btn{display:block;position:relative;overflow:hidden;text-align:center;text-decoration:none;padding:13px 16px;border-radius:16px;font-weight:800;color:var(--abyss);background:linear-gradient(110deg,var(--aqua),var(--lagoon));cursor:pointer;transition:transform .18s,box-shadow .25s,filter .25s}
+.btn:hover{box-shadow:0 10px 30px -8px rgba(72,185,255,.7)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.by:focus-visible{outline:2px solid var(--pearl);outline-offset:3px}
+.btn[aria-disabled=true]{background:var(--glass);color:var(--mist);border:1px solid var(--line);cursor:not-allowed;box-shadow:none}
+.status{margin:8px 0 0;font-size:12px;color:var(--aqua);min-height:1.6em}
+.final{margin-top:18px}
+.fine{margin:14px 2px 0;font-size:12px;color:var(--mist)}
+footer{margin-top:22px;font-size:12px;color:var(--mist)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="water" aria-hidden="true"></canvas>
+<main>
+  <a class="by" href="https://x.com/Mehedi_ng" target="_blank" rel="noopener"><i></i>Shared by @Mehedi_ng</a>
+  <div class="logo" aria-hidden="true"><span>&#9834;</span></div>
+  <h1 id="title">Apple Music,<br><em>3 months free</em></h1>
+  <p class="price">New subscribers only. Then US $11.99/month.</p>
+  <p class="lead" id="lead">Individual or Family plan. Redeem on iPhone, iPad, Mac or Apple Vision Pro.</p>
+  <p class="ends" id="ends">Offer ends January 6, 2027</p>
+  <div class="pills"><span>Apple's public offer</span><span>New subscribers</span><span>Limited time</span></div>
+
+  <section class="panel" aria-label="Steps to open the link">
+    <ol>
+      <li id="s1"><span class="drop"><b>1</b></span><div>
+        <h2>Follow @Mehedi_ng</h2><p class="note">Follow on X, then come back here.</p>
+        <a class="btn" id="b1" href="https://x.com/intent/follow?screen_name=Mehedi_ng" target="_blank" rel="noopener">Follow on X</a>
+        <p class="status" id="t1" aria-live="polite"></p></div></li>
+      <li id="s2" class="locked"><span class="drop"><b>2</b></span><div>
+        <h2>Repost the post</h2><p class="note">Repost it on X, then come back here.</p>
+        <a class="btn" id="b2" aria-disabled="true">Repost on X</a>
+        <p class="status" id="t2" aria-live="polite"></p></div></li>
+    </ol>
+    <a class="btn final" id="b3" aria-disabled="true">Locked. Finish both steps</a>
+    <p class="fine">After the free period the plan renews until cancelled: US price $11.99/month Individual, $19.99/month Family. Price and offer can differ by country, so check Apple's page before you confirm. Other new subscribers get 1 month free.</p>
+  </section>
+  <footer>Tap a water drop to burst it.<br>This page is not run by or affiliated with Apple. It never asks for your email, password or payment details.</footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const links={1:'https://x.com/intent/follow?screen_name=Mehedi_ng',2:'https://x.com/intent/retweet?tweet_id=2136872539255353406'};
+const APPLE='https://www.apple.com/apple-music/';
+const KEY='mehedi-drop-v1';
+let done={1:false,2:false};
+try{Object.assign(done,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const timers={};
+
+function set(a,on,href){
+  if(on){a.href=href;a.target='_blank';a.rel='noopener';a.removeAttribute('aria-disabled')}
+  else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}
+}
+function render(){
+  $('s1').className=done[1]?'done':'';
+  $('s2').className=done[2]?'done':done[1]?'':'locked';
+  set($('b2'),done[1],links[2]);
+  const open=done[1]&&done[2];
+  set($('b3'),open,APPLE);
+  $('b3').textContent=open?'Open Apple Music':'Locked. Finish both steps';
+  [1,2].forEach(n=>{if(done[n])$('t'+n).textContent='Done'});
+}
+function finish(n){
+  clearTimeout(timers[n]);delete timers[n];
+  if(done[n])return;
+  done[n]=true;
+  try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}
+  render();
+  const r=$('s'+n).querySelector('.drop').getBoundingClientRect();
+  burst(r.x+r.width/2,r.y+r.height/2,26);
+}
+[1,2].forEach(n=>$('b'+n).addEventListener('click',e=>{
+  if(!e.currentTarget.getAttribute('href')||done[n]||timers[n])return;
+  $('t'+n).textContent='Opening X. This step unlocks in a few seconds.';
+  timers[n]=setTimeout(()=>finish(n),4000);
+}));
+
+/* offer expiry */
+if(Date.now()>=new Date(2027,0,7).getTime()){
+  $('title').innerHTML='Apple Music<br><em>free trial</em>';
+  $('lead').textContent='The 3-month offer has ended. New subscribers may still get a shorter trial. Check Apple’s page.';
+  $('ends').textContent='Ended January 6, 2027';
+  document.querySelector('.price').hidden=true;document.querySelector('.pills').hidden=true;
+}else{
+  const d=Math.ceil((new Date(2027,0,7)-Date.now())/864e5);
+  $('ends').textContent='Ends January 6, 2027 · '+d+(d===1?' day left':' days left');
+}
+
+/* water */
+const c=$('water'),x=c.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,drops=[],bits=[],rings=[];
+function size(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',size);size();
+function make(anyY){
+  const r=5+Math.random()*10,side=Math.random()<.5;
+  return{x:side?Math.random()*W*.07+4:W-Math.random()*W*.07-4,y:anyY?Math.random()*H:H+r+Math.random()*80,r,v:.12+Math.random()*.3,p:Math.random()*6}
+}
+for(let i=0;i<13;i++)drops.push(make(true));
+function burst(px,py,n){
+  if(calm)return;
+  rings.push({x:px,y:py,r:4,a:1});
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1.5+Math.random()*4.5;bits.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,r:1+Math.random()*3,a:1})}
+}
+function drawDrop(d){
+  const g=x.createRadialGradient(d.x-d.r*.35,d.y-d.r*.35,1,d.x,d.y,d.r);
+  g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.35,'rgba(111,247,220,.10)');g.addColorStop(1,'rgba(72,185,255,.38)');
+  x.fillStyle=g;x.beginPath();x.arc(d.x,d.y,d.r,0,6.283);x.fill();
+  x.strokeStyle='rgba(200,250,255,.45)';x.lineWidth=1;x.stroke();
+}
+function frame(t){
+  x.clearRect(0,0,W,H);
+  drops.forEach((d,i)=>{
+    if(!calm){d.y-=d.v;d.x+=Math.sin(t/900+d.p)*.18}
+    if(d.y<-d.r)drops[i]=make(false);
+    drawDrop(d);
+  });
+  rings=rings.filter(o=>o.a>0);
+  rings.forEach(o=>{o.r+=2.6;o.a-=.028;x.strokeStyle='rgba(150,245,240,'+Math.max(o.a,0)+')';x.lineWidth=1.5;x.beginPath();x.arc(o.x,o.y,o.r,0,6.283);x.stroke()});
+  bits=bits.filter(b=>b.a>0);
+  bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.18;b.a-=.022;x.fillStyle='rgba(160,240,255,'+Math.max(b.a,0)+')';x.beginPath();x.arc(b.x,b.y,b.r,0,6.283);x.fill()});
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.addEventListener('click',e=>{
+  if(!e.clientX&&!e.clientY)return;
+  const i=drops.findIndex(d=>Math.hypot(d.x-e.clientX,d.y-e.clientY)<d.r+14);
+  if(i>-1){const d=drops[i];burst(d.x,d.y,Math.round(d.r*1.6));drops[i]=make(false);if(calm)drops[i].y=Math.random()*H}
+  else burst(e.clientX,e.clientY,9);
+});
+render();
+})();
+</script>
+</body>
+</html>
